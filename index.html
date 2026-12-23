@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>趨光</title>
+<meta name="description" content="在一束光裡撕開一包卡，也可以做一包送人。">
+<meta name="theme-color" content="#08060b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2308060b'/%3E%3Cpath d='M14 3h4l8 24H6z' fill='%23ffe7c4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Iansui&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="brand" href="#" aria-label="趨光，回到首頁">趨光</a>
+  <nav>
+    <a class="btn ghost" id="back" href="#make" hidden>回去編輯</a>
+    <a class="plus" id="to-make" href="#make" aria-label="自己做一包"><span class="t"><span>自己做一包</span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></a>
+  </nav>
+</header>
+
+<!-- 開包 -->
+<main id="open-view">
+  <h1 class="sr">撕開一包卡</h1>
+  <div class="foot">
+    <div class="say" aria-live="polite">
+      <p class="lead" id="lead"></p>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="acts" id="acts"></div>
+  </div>
+</main>
+
+<!-- 做包 -->
+<section id="make-view" hidden aria-labelledby="make-h">
+  <div class="make">
+    <h1 id="make-h">放 5 張照片，封成一包</h1>
+
+    <div class="table">
+      <div class="slots" id="slots" role="group" aria-label="5 張卡"></div>
+    </div>
+
+    <div class="desk">
+      <div class="big">
+        <canvas id="big" width="600" height="840" role="img" aria-label="卡片預覽"></canvas>
+        <p class="tip" id="big-tip"></p>
+      </div>
+
+      <div class="form">
+        <fieldset>
+          <legend id="card-legend">第 1 張卡</legend>
+          <div class="row">
+            <button class="btn ghost" id="pick" type="button">選照片</button>
+            <button class="link" id="drop" type="button" hidden>移除照片</button>
+          </div>
+          <input type="file" id="file" accept="image/*" multiple hidden>
+          <label class="f" id="zoom-f" hidden><span>照片大小</span><input type="range" id="zoom" min="1" max="3" step=".01" value="1"></label>
+          <label class="f"><span>卡名</span><input id="c-name" maxlength="10" autocomplete="off" placeholder="例如：第一次看海"></label>
+          <label class="f"><span>一句話</span><input id="c-line" maxlength="22" autocomplete="off" placeholder="翻到這張時會看到"></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>閃卡</legend>
+          <div class="choice">
+            <label><input type="radio" name="foil" value="pick" checked><span>我來指定</span></label>
+            <label><input type="radio" name="foil" value="random"><span>隨機決定</span></label>
+          </div>
+          <div class="nums" id="foil-nums" role="group" aria-label="哪一張是閃卡"></div>
+          <p class="tip" id="foil-tip"></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>包裝</legend>
+          <label class="f"><span>包名</span><input id="p-name" maxlength="6" autocomplete="off" placeholder="給你的光"></label>
+          <label class="f"><span>署名</span><input id="p-from" maxlength="12" autocomplete="off" placeholder="可以不寫"></label>
+          <div class="films" id="films" role="group" aria-label="包裝顏色"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>要送幾個人</legend>
+          <div class="step">
+            <button type="button" id="less" aria-label="少一份">−</button>
+            <output id="copies">1</output>
+            <button type="button" id="more" aria-label="多一份">＋</button>
+          </div>
+          <p class="tip">每個人一條連結，每條只能開一次。</p>
+        </fieldset>
+
+        <div class="seal">
+          <button class="btn" id="seal" type="button">封好這包</button>
+          <button class="link" id="try" type="button">先撕撕看</button>
+          <p class="tip" id="seal-msg" role="status"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 封好了 -->
+<section id="sent-view" hidden aria-labelledby="sent-h">
+  <div class="sent">
+    <h1 id="sent-h">封好了</h1>
+    <p>把連結傳給對方。開過就清空，沒人開的話，48 小時後也會清空。</p>
+    <ul id="links"></ul>
+    <p class="note" id="local-note">這是試作版：連結只能在這台電腦的同一個瀏覽器裡打開，還不能傳給別人。</p>
+    <a class="link" href="#">回到首頁</a>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous"></script>
+<script src="js/art.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
